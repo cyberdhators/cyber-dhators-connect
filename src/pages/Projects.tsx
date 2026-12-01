@@ -8,6 +8,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Github, ExternalLink, Plus, User, Edit, Trash2 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { getErrorMessage } from "@/lib/utils";
+import { requireSavedRecord } from "@/lib/savedRecord";
 import { usePublicPageSEO } from "@/hooks/usePageSEO";
 import { projectUrl } from "@/seo/meta";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
@@ -93,12 +94,15 @@ const Projects = () => {
 
   const handleDelete = async (projectId: string) => {
     try {
-      const { error } = await supabase
+      const { data: deleted, error } = await supabase
         .from("projects")
         .delete()
-        .eq("id", projectId);
+        .eq("id", projectId)
+        .select("id")
+        .single();
 
       if (error) throw error;
+      requireSavedRecord(deleted);
 
       toast({
         title: "Success",

@@ -10,6 +10,7 @@ import usePageSEO from "@/hooks/usePageSEO";
 import { blogPostMeta, blogPostUrl } from "@/seo/meta";
 import { parseContentSlug, pickBySlug } from "@/lib/slug";
 import { getErrorMessage } from "@/lib/utils";
+import { requireSavedRecord } from "@/lib/savedRecord";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import {
   AlertDialog,
@@ -106,12 +107,15 @@ const BlogPost = () => {
 
   const handleDelete = async () => {
     try {
-      const { error } = await supabase
+      const { data: deleted, error } = await supabase
         .from("blog_posts")
         .delete()
-        .eq("id", post!.id);
+        .eq("id", post!.id)
+        .select("id")
+        .single();
 
       if (error) throw error;
+      requireSavedRecord(deleted);
 
       toast({
         title: "Success",

@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { usePublicPageSEO } from "@/hooks/usePageSEO";
 import { blogPostUrl } from "@/seo/meta";
 import { getErrorMessage } from "@/lib/utils";
+import { requireSavedRecord } from "@/lib/savedRecord";
 import type { User as SupabaseUser } from "@supabase/supabase-js";
 import {
   AlertDialog,
@@ -97,12 +98,15 @@ const Blog = () => {
 
   const handleDelete = async (postId: string) => {
     try {
-      const { error } = await supabase
+      const { data: deleted, error } = await supabase
         .from("blog_posts")
         .delete()
-        .eq("id", postId);
+        .eq("id", postId)
+        .select("id")
+        .single();
 
       if (error) throw error;
+      requireSavedRecord(deleted);
 
       toast({
         title: "Success",

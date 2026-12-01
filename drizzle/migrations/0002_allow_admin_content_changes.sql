@@ -1,0 +1,3 @@
+ALTER POLICY "Users can update their own projects" ON public.projects TO authenticated USING ((SELECT auth.uid()) = user_id OR (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role))) WITH CHECK ((SELECT auth.uid()) = user_id OR (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role)));
+ALTER POLICY "Users can delete their own projects" ON public.projects TO authenticated USING ((SELECT auth.uid()) = user_id OR (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role)));
+ALTER POLICY "Users can delete their own blog posts" ON public.blog_posts TO authenticated USING ((SELECT auth.uid()) = author_id OR (SELECT public.has_role((SELECT auth.uid()), 'admin'::public.app_role)));
