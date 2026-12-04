@@ -146,7 +146,9 @@ async function sitemapResponse(request: Request, ctx: ExecutionContext): Promise
     console.error(err.message);
   }
 
-  const response = new Response(renderSitemap(collectSitemapUrls(__PAGE_LASTMOD__, content)), {
+  if (!content) return new Response("Sitemap temporarily unavailable", { status: 503 });
+
+  const response = new Response(renderSitemap(collectSitemapUrls(content)), {
     headers: {
       "Content-Type": "application/xml; charset=utf-8",
       // Don't cache an incomplete sitemap for long.

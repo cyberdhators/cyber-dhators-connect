@@ -1,2 +1,3 @@
 - Keep the Cloudflare Vite plugin gated behind WORKERS_CI/CLOUDFLARE_BUILD: Lovable hosting needs a flat static build with dist/index.html, which the plugin breaks.
 - Confirm blog and project updates with a returned row before reporting success; row permissions can silently match zero records.
+- Keep the existing sitemap plugin and Worker on shared paginated public content reads; failed reads must not publish incomplete XML, and lastmod must come from content timestamps rather than source commits.

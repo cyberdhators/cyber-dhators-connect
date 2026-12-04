@@ -39,10 +39,9 @@ function escapeXml(s: string): string {
 }
 
 /**
- * @param pageLastmod  path -> YYYY-MM-DD from git history (see vite-plugins/sitemap.ts)
  * @param content      published blog posts and projects; pass null when Supabase was unreachable
  */
-export function collectSitemapUrls(pageLastmod: Record<string, string>, content: SitemapContent | null): SitemapUrl[] {
+export function collectSitemapUrls(content: SitemapContent | null): SitemapUrl[] {
   const products = getAllProducts();
   const posts = content?.posts ?? [];
   const projects = content?.projects ?? [];
@@ -55,7 +54,8 @@ export function collectSitemapUrls(pageLastmod: Record<string, string>, content:
 
   const pages: SitemapUrl[] = PUBLIC_PAGES.map((page) => ({
     loc: absoluteUrl(page.path),
-    lastmod: latest(pageLastmod[page.path], listingDates[page.path]),
+    // Source-code commits are not authoritative significant content changes.
+    lastmod: listingDates[page.path],
   }));
 
   const productUrls: SitemapUrl[] = products.map((product) => ({

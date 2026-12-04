@@ -29,12 +29,22 @@ async function query<T>(config: SupabaseConfig, path: string, init?: RequestInit
   return (await res.json()) as T[];
 }
 
+/** Read every page, including when the REST API applies its row limit. */
+async function listAll<T>(config: SupabaseConfig, path: string, init?: RequestInit): Promise<T[]> {
+  const rows: T[] = [];
+  while (true) {
+    const page = await query<T>(config, `${path}&limit=1000&offset=${rows.length}`, init);
+    if (page.length === 0) return rows;
+    rows.push(...page);
+  }
+}
+
 export function listPublishedPosts(config: SupabaseConfig, init?: RequestInit) {
-  return query<BlogPostSEO>(config, `blog_posts?select=${POST_FIELDS}&published=eq.true&order=created_at.desc`, init);
+  return listAll<BlogPostSEO>(config, `blog_posts?select=${POST_FIELDS}&published=eq.true&order=created_at.desc,id.desc`, init);
 }
 
 export function listProjects(config: SupabaseConfig, init?: RequestInit) {
-  return query<ProjectSEO>(config, `projects?select=${PROJECT_FIELDS}&order=created_at.desc`, init);
+  return listAll<ProjectSEO>(config, `projects?select=${PROJECT_FIELDS}&order=created_at.desc,id.desc`, init);
 }
 
 async function findBySegment<T extends { id: string; title: string }>(
